@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUTQIN v2.0 — Sistem Tahfidz & Monitoring Hafalan</title>
+  <!-- SheetJS untuk Impor/Ekspor Excel Siswa -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-soft: #f2fbf5;
+      --bg-card: #ffffff;
+      --green-950: #052e16;
+      --green-900: #14532d;
+      --green-800: #166534;
+      --green-700: #15803d;
+      --green-600: #16a34a;
+      --green-100: #dcfce7;
+      --green-200: #bbf7d0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: #d1fae5;
+      --border-gray: #e2e8f0;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --warn-bg: #fffbeb;
+      --warn-text: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--green-100);
+      color: var(--green-700);
+      border: 1px solid var(--green-200);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      overflow: hidden;
+    }
+
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; }
+
+    .brand-title { font-weight: 700; color: var(--green-900); font-size: 16px; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 16px 56px; }
+
+    .login-wrapper {
+      max-width: 440px;
+      margin: 24px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(21, 128, 61, 0.07);
+    }
+
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-soft);
+      padding: 6px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .role-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .role-tab.active { background: var(--green-700); color: #ffffff; }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .nav-pill {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--green-900);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-pill:hover { background: var(--bg-soft); }
+    .nav-pill.active { background: var(--green-700); color: #ffffff; border-color: var(--green-700); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .form-group { margin-bottom: 12px; }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--green-900);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 13.5px;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--green-600);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-primary { background: var(--green-700); color: #ffffff; }
+    .btn-primary:hover { background: var(--green-900); }
+    .btn-outline { background: #ffffff; color: var(--green-700); border-color: var(--green-200); }
+    .btn-outline:hover { background: var(--bg-soft); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-soft {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-val { font-size: 22px; font-weight: 800; color: var(--green-900); margin-top: 2px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .badge-green { background: var(--green-100); color: var(--green-900); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #fde68a; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #fecaca; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border-gray); text-align: left; vertical-align: middle; }
+    th { background: var(--bg-soft); color: var(--green-900); font-weight: 700; }
+
+    .table-wrap { overflow-x: auto; }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .alert-error { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #fecaca; }
+    .alert-ok { background: var(--green-100); color: var(--green-900); border: 1px solid var(--green-200); }
+
+    .arabic { font-family: "Amiri", "Traditional Arabic", serif; font-size: 17px; font-weight: 700; color: var(--green-800); }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .hidden { display: none !important; }
+
+    /* Area Cetak PDF (Kelompok Landscape, Lembar Ujian, Surat Keterangan Tasmi') */
+    .print-sheet {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 24px;
+      margin-top: 12px;
+    }
+
+    .kop-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      border-bottom: 3px double #0f172a;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .kop-logo { width: 68px; height: 68px; object-fit: contain; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .container { max-width: 100%; padding: 0; }
+      .card { border: none; padding: 0; box-shadow: none; }
+      .print-sheet { border: none; padding: 0; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-badge" id="topLogoBox">M</div>
+      <div>
+        <div class="brand-title" id="topSchoolTitle">MUTQIN v2.0</div>
+        <div class="brand-sub" id="topSchoolSub">Sistem Tahfidz &amp; Monitoring Hafalan</div>
+      </div>
+    </div>
+    <div id="sessionBar" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span id="sessionInfo" class="badge badge-green"></span>
+      <button id="btnRefreshData" class="btn btn-outline btn-sm" type="button">Muat Ulang</button>
+      <button id="btnLogout" class="btn btn-outline btn-sm" type="button">Keluar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== PORTAL LOGIN 3 PERAN ==================== -->
+    <section id="loginSection" class="login-wrapper">
+      <h2 style="color:var(--green-900);font-size:20px;margin-bottom:4px;">Masuk ke MUTQIN</h2>
+      <p class="muted" style="margin-bottom:16px;">Pilih peran Anda untuk mengakses data tahfidz secara aman.</p>
+
+      <div class="role-tabs" role="tablist">
+        <button type="button" class="role-tab active" data-role="siswa">Siswa / Ortu</button>
+        <button type="button" class="role-tab" data-role="guru">Guru</button>
+        <button type="button" class="role-tab" data-role="admin">Admin</button>
+      </div>
+
+      <div id="loginError" class="alert alert-error hidden"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label id="idLabel" for="loginId">NIS atau Nama Siswa</label>
+          <input id="loginId" type="text" autocomplete="username" placeholder="Masukkan NIS atau nama siswa" required />
+        </div>
+        <div class="form-group">
+          <label id="secretLabel" for="loginSecret">PIN Siswa / Orang Tua</label>
+          <input id="loginSecret" type="password" autocomplete="current-password" placeholder="Masukkan PIN" required />
+        </div>
+        <button id="btnLoginSubmit" class="btn btn-primary" style="width:100%;" type="submit">Masuk</button>
+      </form>
+
+      <p class="muted" style="margin-top:14px;font-size:12px;">
+        Admin awal database baru: <strong>admin</strong> / <strong>admin123</strong> (segera ganti setelah masuk).
+      </p>
+    </section>
+
+    <!-- ==================== DASHBOARD UTAMA ==================== -->
+    <section id="dashboardSection" class="hidden">
+      <div id="toastBox" class="alert alert-ok hidden no-print"></div>
+      <div id="roleNav" class="nav-pills no-print"></div>
+      <div id="moduleMount"></div>
+    </section>
+  </main>
+
+  <!-- Firebase SDK v9 Compat -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- File Konfigurasi & Autentikasi Eksternal -->
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+
+  <script>
+    /* =========================================================================
+       DATA REFERENSI 114 SURAH AL-QUR'AN & KONSTANTA MUTQIN
+       ========================================================================= */
+    const SURAH_114 = [
+      "1. Al-Fatihah (7)","2. Al-Baqarah (286)","3. Ali 'Imran (200)","4. An-Nisa' (176)",
+      "5. Al-Ma'idah (120)","6. Al-An'am (165)","7. Al-A'raf (206)","8. Al-Anfal (75)",
+      "9. At-Taubah (129)","10. Yunus (109)","11. Hud (123)","12. Yusuf (111)",
+      "13. Ar-Ra'd (43)","14. Ibrahim (52)","15. Al-Hijr (99)","16. An-Nahl (128)",
+      "17. Al-Isra' (111)","18. Al-Kahf (110)","19. Maryam (98)","20. Taha (135)",
+      "21. Al-Anbiya' (112)","22. Al-Hajj (78)","23. Al-Mu'minun (118)","24. An-Nur (64)",
+      "25. Al-Furqan (77)","26. Asy-Syu'ara' (227)","27. An-Naml (93)","28. Al-Qasas (88)",
+      "29. Al-'Ankabut (69)","30. Ar-Rum (60)","31. Luqman (34)","32. As-Sajdah (30)",
+      "33. Al-Ahzab (73)","34. Saba' (54)","35. Fatir (45)","36. Yasin (83)",
+      "37. As-Saffat (182)","38. Sad (88)","39. Az-Zumar (75)","40. Ghafir (85)",
+      "41. Fussilat (54)","42. Asy-Syura (53)","43. Az-Zukhruf (89)","44. Ad-Dukhan (59)",
+      "45. Al-Jasiyah (37)","46. Al-Ahqaf (35)","47. Muhammad (38)","48. Al-Fath (29)",
+      "49. Al-Hujurat (18)","50. Qaf (45)","51. Az-Zariyat (60)","52. At-Tur (49)",
+      "53. An-Najm (62)","54. Al-Qamar (55)","55. Ar-Rahman (78)","56. Al-Waqi'ah (96)",
+      "57. Al-Hadid (29)","58. Al-Mujadilah (22)","59. Al-Hasyr (24)","60. Al-Mumtahanah (13)",
+      "61. As-Saff (14)","62. Al-Jumu'ah (11)","63. Al-Munafiqun (11)","64. At-Tagabun (18)",
+      "65. At-Talaq (12)","66. At-Tahrim (12)","67. Al-Mulk (30)","68. Al-Qalam (52)",
+      "69. Al-Haqqah (52)","70. Al-Ma'arij (44)","71. Nuh (28)","72. Al-Jinn (28)",
+      "73. Al-Muzzammil (20)","74. Al-Muddassir (56)","75. Al-Qiyamah (40)","76. Al-Insan (31)",
+      "77. Al-Mursalat (50)","78. An-Naba' (40)","79. An-Nazi'at (46)","80. 'Abasa (42)",
+      "81. At-Takwir (29)","82. Al-Infitar (19)","83. Al-Mutaffifin (36)","84. Al-Insyiqaq (25)",
+      "85. Al-Buruj (22)","86. At-Tariq (17)","87. Al-A'la (19)","88. Al-Gasyiyah (26)",
+      "89. Al-Fajr (30)","90. Al-Balad (20)","91. Asy-Syams (15)","92. Al-Lail (21)",
+      "93. Ad-Duha (11)","94. Asy-Syarh (8)","95. At-Tin (8)","96. Al-'Alaq (19)",
+      "97. Al-Qadr (5)","98. Al-Bayyinah (8)","99. Az-Zalzalah (8)","100. Al-'Adiyat (11)",
+      "101. Al-Qari'ah (11)","102. At-Takasur (8)","103. Al-'Asr (3)","104. Al-Humazah (9)",
+      "105. Al-Fil (5)","106. Quraisy (4)","107. Al-Ma'un (7)","108. Al-Kausar (3)",
+      "109. Al-Kafirun (6)","110. An-Nasr (3)","111. Al-Lahab (5)","112. Al-Ikhlas (4)",
+      "113. Al-Falaq (5)","114. An-Nas (6)"
+    ];
+
+    const LEVEL_SYAHADAH = [
+      "Syahadah 1", "Syahadah 2", "Syahadah 3", "Syahadah 4",
+      "Syahadah 5", "Syahadah 6", "Syahadah 7", "Syahadah 8", "Ziyadah"
+    ];
+
+    function hitungPredikat(nilai) {
+      const n = Number(nilai) || 0;
+      if (n >= 90) return { arab: "مُمْتَازٌ", latin: "Mumtaz", ket: "Sangat Baik / Lancar" };
+      if (n >= 80) return { arab: "جَيِّدٌ جِدًّا", latin: "Jayyid Jiddan", ket: "Baik Sekali" };
+      if (n >= 70) return { arab: "جَيِّدٌ", latin: "Jayyid", ket: "Baik / Cukup Lancar" };
+      return { arab: "مَقْبُوْلٌ", latin: "Maqbul", ket: "Perlu Muroja'ah" };
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    // Kompresi gambar ringan (maksimal ~45 KB) agar kuota Firebase tetap irit
+    function compressImageFile(file, maxWidth = 320, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/webp", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* =========================================================================
+       STATE APLIKASI TERPUSAT (HANYA MEMUAT DATA SESUAI PERAN LOGIN)
+       ========================================================================= */
+    const AppStore = {
+      session: null,
+      activeTab: "",
+      halaqah: {},
+      infoHalaqah: {},
+      guru: {},
+      siswa: {},
+      setoran: {},
+      tasmi: {},
+      ujian: {},
+      draftUjian: {},
+      pengumuman: {},
+      kelas6: {},
+      pengaturan: {
+        namaLembaga: "SDIT AL FURQON KOTA GAJAH",
+        subKop: "Program Tahfidzul Qur'an • Jl. Raya Kota Gajah, Lampung Tengah",
+        kota: "Kota Gajah",
+        namaKoordinator: "Koordinator Tahfidz",
+        nipKoordinator: "-",
+        logoData: "",
+        ttdData: ""
+      }
+    };
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.className = `alert ${isError ? "alert-error" : "alert-ok"} no-print`;
+      box.classList.remove("hidden");
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add("hidden"), 4500);
+    }
+
+    function applyBrandHeader() {
+      const p = AppStore.pengaturan || {};
+      document.getElementById("topSchoolTitle").textContent = p.namaLembaga || "MUTQIN v2.0";
+      const logoBox = document.getElementById("topLogoBox");
+      if (p.logoData) {
+        logoBox.innerHTML = `<img src="${p.logoData}" alt="Logo" />`;
+      } else {
+        logoBox.textContent = "M";
+      }
+    }
+
+    async function loadRoleData(session) {
+      await ensureAuthSession();
+      const pengaturan = await readOnce("pengaturan");
+      if (pengaturan) AppStore.pengaturan = { ...AppStore.pengaturan, ...pengaturan };
+      applyBrandHeader();
+
+      if (session.role === "admin") {
+        const [halaqah, infoHalaqah, guru, siswa, setoran, tasmi, ujian, draftUjian, pengumuman, kelas6] =
+          await Promise.all([
+            readOnce("halaqah"),
+            readOnce("info_halaqah"),
+            readOnce("guru"),
+            readOnce("siswa"),
+            readOnce("setoran"),
+            readOnce("tasmi"),
+            readOnce("ujian"),
+            readOnce("draft_ujian"),
+            readOnce("pengumuman"),
+            readOnce("kelas6")
+          ]);
+        AppStore.halaqah = halaqah || {};
+        AppStore.infoHalaqah = infoHalaqah || {};
+        AppStore.guru = guru || {};
+        AppStore.siswa = siswa || {};
+        AppStore.setoran = setoran || {};
+        AppStore.tasmi = tasmi || {};
+        AppStore.ujian = ujian || {};
+        AppStore.draftUjian = draftUjian || {};
+        AppStore.pengumuman = pengumuman || {};
+        AppStore.kelas6 = kelas6 || {};
+      } else if (session.role === "guru") {
+        const [halaqah, infoHalaqah, siswa, setoran, tasmi, ujian, draftUjian, pengumuman, kelas6] =
+          await Promise.all([
+            readOnce("halaqah"),
+            readOnce("info_halaqah"),
+            readOnce("siswa"),
+            readOnce("setoran"),
+            readOnce("tasmi"),
+            readOnce("ujian"),
+            readOnce("draft_ujian"),
+            readOnce("pengumuman"),
+            readOnce("kelas6")
+          ]);
+        AppStore.halaqah = halaqah || {};
+        AppStore.infoHalaqah = infoHalaqah || {};
+        AppStore.siswa = siswa || {};
+        AppStore.setoran = setoran || {};
+        AppStore.tasmi = tasmi || {};
+        AppStore.ujian = ujian || {};
+        AppStore.draftUjian = draftUjian || {};
+        AppStore.pengumuman = pengumuman || {};
+        AppStore.kelas6 = kelas6 || {};
+      } else if (session.role === "siswa") {
+        // Hemat kuota: Siswa hanya memuat profilnya sendiri + query setoran & tasmi' miliknya!
+        const [profil, setoranSnap, tasmiSnap, pengumuman, ujian] = await Promise.all([
+          readOnce(`siswa/${session.id}`),
+          dbRef("setoran").orderByChild("santriId").equalTo(session.id).once("value"),
+          dbRef("tasmi").orderByChild("santriId").equalTo(session.id).once("value"),
+          readOnce("pengumuman"),
+          readOnce("ujian")
+        ]);
+        AppStore.siswa = profil ? { [session.id]: profil } : {};
+        AppStore.setoran = setoranSnap.val() || {};
+        AppStore.tasmi = tasmiSnap.val() || {};
+        AppStore.pengumuman = pengumuman || {};
+        AppStore.ujian = ujian || {};
+      }
+    }
+
+    /* =========================================================================
+       MENU NAVIGASI BERDASARKAN PERAN
+       ========================================================================= */
+    const ROLE_MENUS = {
+      admin: [
+        { id: "ringkasan", label: "Ringkasan & Kapasitas DB" },
+        { id: "halaqah", label: "Halaqah & Ruang" },
+        { id: "guru", label: "Akun Guru" },
+        { id: "siswa", label: "Data Siswa & Excel" },
+        { id: "kelompok", label: "Pembagian Kelompok" },
+        { id: "ujian", label: "Ujian Kenaikan" },
+        { id: "tasmi", label: "Tasmi' & Surat" },
+        { id: "kelas6", label: "Capaian Kelas 6" },
+        { id: "pengumuman", label: "Pengumuman" },
+        { id: "pengaturan", label: "Kop, TTD & Keamanan" }
+      ],
+      guru: [
+        { id: "setoran", label: "Setoran Harian" },
+        { id: "kelompok", label: "Pembagian Kelompok" },
+        { id: "ujian", label: "Ujian Kenaikan" },
+        { id: "tasmi", label: "Tasmi' Sekali Duduk" },
+        { id: "kelas6", label: "Capaian Kelas 6" },
+        { id: "pengumuman", label: "Pengumuman" }
+      ],
+      siswa: [
+        { id: "profil_siswa", label: "Kartu Hafalan & Validasi Ortu" },
+        { id: "tasmi_siswa", label: "Riwayat & Surat Tasmi'" },
+        { id: "pengumuman", label: "Pengumuman" }
+      ]
+    };
+
+    function renderNavigation() {
+      const role = AppStore.session.role;
+      const menus = ROLE_MENUS[role] || [];
+      if (!AppStore.activeTab || !menus.some((m) => m.id === AppStore.activeTab)) {
+        AppStore.activeTab = menus[0]?.id || "";
+      }
+
+      const nav = document.getElementById("roleNav");
+      nav.innerHTML = menus
+        .map(
+          (m) => `
+          <button type="button" class="nav-pill ${m.id === AppStore.activeTab ? "active" : ""}" data-tab="${m.id}">
+            ${escapeHtml(m.label)}
+          </button>`
+        )
+        .join("");
+
+      nav.querySelectorAll(".nav-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AppStore.activeTab = btn.dataset.tab;
+          renderNavigation();
+          renderCurrentModule();
+        });
+      });
+    }
+
+    function renderCurrentModule() {
+      const mount = document.getElementById("moduleMount");
+      const tab = AppStore.activeTab;
+
+      const handlers = {
+        ringkasan: renderRingkasanAdmin,
+        halaqah: renderHalaqahAdmin,
+        guru: renderGuruAdmin,
+        siswa: renderSiswaAdmin,
+        setoran: renderSetoranGuru,
+        kelompok: renderPembagianKelompok,
+        ujian: renderUjianKenaikan,
+        tasmi: renderTasmiGuruAdmin,
+        kelas6: renderKelas6,
+        pengumuman: renderPengumuman,
+        pengaturan: renderPengaturanAdmin,
+        profil_siswa: renderDashboardSiswa,
+        tasmi_siswa: renderTasmiSiswa
+      };
+
+      if (handlers[tab]) {
+        handlers[tab](mount);
+      }
+    }
+
+    /* =========================================================================
+       1. RINGKASAN & INDIKATOR KAPASITAS DATABASE (ADMIN)
+       ========================================================================= */
+    function renderRingkasanAdmin(mount) {
+      const totalHalaqah = Object.keys(AppStore.halaqah).length;
+      const totalGuru = Object.keys(AppStore.guru).length;
+      const totalSiswa = Object.keys(AppStore.siswa).length;
+      const totalSetoran = Object.keys(AppStore.setoran).length;
+      const totalTasmi = Object.keys(AppStore.tasmi).length;
+
+      // Estimasi ukuran JSON saat ini dibanding batas gratis 1 GB (1.073.741.824 byte)
+      const estBytes = new Blob([JSON.stringify(AppStore)]).size;
+      const estKB = (estBytes / 1024).toFixed(1);
+      const pct = Math.min(100, ((estBytes / (1024 * 1024 * 1024)) * 100)).toFixed(4);
+
+      mount.innerHTML = `
+        <div class="stat-grid">
+          <div class="stat-box"><div class="muted">Kelompok Halaqah</div><div class="stat-val">${totalHalaqah}</div></div>
+          <div class="stat-box"><div class="muted">Guru Pembimbing</div><div class="stat-val">${totalGuru}</div></div>
+          <div class="stat-box"><div class="muted">Siswa Aktif</div><div class="stat-val">${totalSiswa}</div></div>
+          <div class="stat-box"><div class="muted">Total Setoran</div><div class="stat-val">${totalSetoran}</div></div>
+          <div class="stat-box"><div class="muted">Riwayat Tasmi'</div><div class="stat-val">${totalTasmi}</div></div>
+        </div>
+
+        <div class="card">
+          <h3 style="color:var(--green-900);margin-bottom:8px;">Indikator Kapasitas Firebase Spark (Gratis 1 GB)</h3>
+          <p class="muted" style="margin-bottom:10px;">
+            Pemakaian data terukur: <strong>${estKB} KB</strong> (${pct}% dari batas gratis 1 GB). Arsitektur v2.0 hanya memperbarui baris yang berubah sehingga kuota bulanan sangat hemat.
+          </p>
+          <div style="height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+            <div style="height:100%;width:${Math.max(2, Number(pct))}%;background:var(--green-600);"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       2. KELOLA HALAQAH & RUANG (ADMIN)
+       ========================================================================= */
+    function renderHalaqahAdmin(mount) {
+      const rows = Object.entries(AppStore.halaqah)
+        .map(([id, h]) => {
+          const info = AppStore.infoHalaqah[id] || {};
+          return `
+            <tr>
+              <td><strong>${escapeHtml(h.nama)}</strong></td>
+              <td>${escapeHtml(info.nomor || "-")}</td>
+              <td>${escapeHtml(info.ruang || "-")}</td>
+              <td>${escapeHtml(info.pembimbing || "-")}</td>
+              <td>
+                <button type="button" class="btn btn-danger btn-sm" data-del-hlq="${escapeHtml(id)}">Hapus</button>
+              </td>
+            </tr>`;
+        })
+        .join("");
+
+      const guruOpts = Object.values(AppStore.guru)
+        .map((g) => `<option value="${escapeHtml(g.nama)}">${escapeHtml(g.nama)}</option>`)
+        .join("");
+
+      mount.innerHTML = `
+        <div class="card">
+          <h3 style="color:var(--green-900);margin-bottom:12px;">Kelola Kelompok Halaqah &amp; Ruang Belajar</h3>
+          <form id="formHlq" class="form-grid">
+            <div><label>Nama Halaqah</label><input id="hlqNama" placeholder="Misal: Al-Fatih" required /></div>
+            <div><label>No. Kelompok</label><input id="hlqNomor" placeholder="01" /></div>
+            <div><label>Ruang / Lokasi</label><input id="hlqRuang" placeholder="Masjid Lt. 1 / Kelas 4A" /></div>
+            <div>
+              <label>Pembimbing Utama</label>
+              <select id="hlqGuru"><option value="">-- Pilih Guru --</option>${guruOpts}</select>
+            </div>
+            <div style="display:flex;align-items:end;"><button type="submit" class="btn btn-primary" style="width:100%;">+ Simpan Halaqah</button></div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nama Halaqah</th><th>No. Kelompok</th><th>Ruang</th><th>Pembimbing</th><th>Aksi</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="5" class="muted">Belum ada data halaqah.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("formHlq").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nama = document.getElementById("hlqNama").value.trim();
+        const nomor = document.getElementById("hlqNomor").value.trim();
+        const ruang = document.getElementById("hlqRuang").value.trim();
+        const pembimbing = document.getElementById("hlqGuru").value;
+        const id = await pushNode("halaqah", { nama, updatedAt: Date.now() });
+        await setNode(`info_halaqah/${id}`, { nomor, ruang, pembimbing });
+        AppStore.halaqah[id] = { id, nama };
+        AppStore.infoHalaqah[id] = { nomor, ruang, pembimbing };
+        showToast(`Halaqah ${nama} berhasil ditambahkan.`);
+        renderHalaqahAdmin(mount);
+      });
+
+      mount.querySelectorAll("[data-del-hlq]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delHlq;
+          await removeNode(`halaqah/${id}`);
+          await removeNode(`info_halaqah/${id}`);
+          delete AppStore.halaqah[id];
+          delete AppStore.infoHalaqah[id];
+          showToast("Halaqah dihapus.");
+          renderHalaqahAdmin(mount);
+        });
+      });
+    }
+
+    /* =========================================================================
+       3. KELOLA AKUN GURU PEMBIMBING (ADMIN)
+       ========================================================================= */
+    function renderGuruAdmin(mount) {
+      const hlqOpts = Object.values(AppStore.halaqah)
+        .map((h) => `<option value="${escapeHtml(h.nama)}">${escapeHtml(h.nama)}</option>`)
+        .join("");
+
+      const rows = Object.entries(AppStore.guru)
+        .map(
+          ([id, g]) => `
+          <tr>
+            <td><strong>${escapeHtml(g.nama)}</strong></td>
+            <td>${escapeHtml(g.username)}</td>
+            <td>${escapeHtml(g.halaqah || "-")}</td>
+            <td>
+              <button type="button" class="btn btn-outline btn-sm" data-reset-guru="${escapeHtml(id)}">Reset Sandi</button>
+              <button type="button" class="btn btn-danger btn-sm" data-del-guru="${escapeHtml(id)}">Hapus</button>
+            </td>
+          </tr>`
+        )
+        .join("");
+
+      mount.innerHTML = `
+        <div class="card">
+          <h3 style="color:var(--green-900);margin-bottom:12px;">Kelola Akun Guru Pembimbing</h3>
+          <form id="formGuru" class="form-grid">
+            <div><label>Nama Lengkap Guru</label><input id="gNama" placeholder="Ust. Ahmad Fauzi" required /></div>
+            <div><label>Username Login</label><input id="gUser" placeholder="ahmad" required /></div>
+            <div><label>Password Awal</label><input id="gPass" type="text" placeholder="guru123" required /></div>
+            <div><label>Halaqah Binaan</label><select id="gHlq"><option value="">-- Semua / Pilih --</option>${hlqOpts}</select></div>
+            <div style="display:flex;align-items:end;"><button type="submit" class="btn btn-primary" style="width:100%;">+ Tambah Guru</button></div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nama Guru</th><th>Username</th><th>Halaqah Binaan</th><th>Aksi</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="4" class="muted">Belum ada akun guru.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("formGuru").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nama = document.getElementById("gNama").value.trim();
+        const username = document.getElementById("gUser").value.trim();
+        const pass = document.getElementById("gPass").value.trim();
+        const halaqah = document.getElementById("gHlq").value;
+
+        const id = await pushNode("guru", { nama, username, halaqah, updatedAt: Date.now() });
+        await MutqinAuthModule.saveUserSecret("guru", id, pass, { nama, username });
+        AppStore.guru[id] = { id, nama, username, halaqah };
+        showToast(`Akun guru ${nama} berhasil disimpan.`);
+        renderGuruAdmin(mount);
+      });
+
+      mount.querySelectorAll("[data-reset-guru]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.resetGuru;
+          const g = AppStore.guru[id];
+          const baru = prompt(`Masukkan kata sandi baru untuk ${g.nama}:`);
+          if (!baru) return;
+          await MutqinAuthModule.saveUserSecret("guru", id, baru.trim(), {
+            nama: g.nama,
+            username: g.username
+          });
+          showToast(`Kata sandi ${g.nama} diperbarui.`);
+        });
+      });
+
+      mount.querySelectorAll("[data-del-guru]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delGuru;
+          await removeNode(`guru/${id}`);
+          await removeNode(`auth_secrets/guru/${id}`);
+          delete AppStore.guru[id];
+          showToast("Akun guru dihapus.");
+          renderGuruAdmin(mount);
+        });
+      });
+    }
+
+    /* =========================================================================
+       4. KELOLA DATA SISWA + TEMPLATE & IMPOR EXCEL (ADMIN)
+       ========================================================================= */
+    function renderSiswaAdmin(mount) {
+      const hlqOpts = Object.values(AppStore.halaqah)
+        .map((h) => `<option value="${escapeHtml(h.nama)}">${escapeHtml(h.nama)}</option>`)
+        .join("");
+
+      const syahadahOpts = LEVEL_SYAHADAH.map(
+        (s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`
+      ).join("");
+
+      const rows = Object.entries(AppStore.siswa)
+        .map(
+          ([id, s]) => `
+          <tr>
+            <td>${escapeHtml(s.nis || "-")}</td>
+            <td><strong>${escapeHtml(s.nama)}</strong></td>
+            <td>${escapeHtml(s.kelas || "-")}</td>
+            <td>${escapeHtml(s.halaqah || "-")}</td>
+            <td><span class="badge badge-green">${escapeHtml(s.syahadah || "Syahadah 1")}</span></td>
+            <td>${escapeHtml(s.halaman || "-")}</td>
+            <td>
+              <button type="button" class="btn btn-outline btn-sm" data-pin-siswa="${escapeHtml(id)}">Ubah PIN</button>
+              <button type="button" class="btn btn-danger btn-sm" data-del-siswa="${escapeHtml(id)}">Hapus</button>
+            </td>
+          </tr>`
+        )
+        .join("");
+
+      mount.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h3 style="color:var(--green-900);">Data Siswa / Santri</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btnDownloadTemplate" class="btn btn-outline btn-sm">Unduh Template Excel</button>
+              <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+                Impor Excel (.xlsx)
+                <input type="file" id="inputExcelSiswa" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <form id="formSiswa" class="form-grid">
+            <div><label>NIS</label><input id="sNis" placeholder="2026001" required /></div>
+            <div><label>Nama Siswa</label><input id="sNama" placeholder="Muhammad Fatih" required /></div>
+            <div><label>Kelas</label><input id="sKelas" placeholder="4A" /></div>
+            <div><label>Halaqah</label><select id="sHlq"><option value="">-- Pilih Halaqah --</option>${hlqOpts}</select></div>
+            <div><label>Level Syahadah</label><select id="sSyahadah">${syahadahOpts}</select></div>
+            <div><label>Halaman / Ayat Terakhir</label><input id="sHal" placeholder="Hal. 12 / An-Naba' 1-20" /></div>
+            <div><label>PIN Siswa/Ortu</label><input id="sPin" placeholder="1234" required /></div>
+            <div style="display:flex;align-items:end;"><button type="submit" class="btn btn-primary" style="width:100%;">+ Tambah Siswa</button></div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Halaqah</th><th>Syahadah</th><th>Posisi Terakhir</th><th>Aksi</th></tr>
+              </thead>
+              <tbody>${rows || `<tr><td colspan="7" class="muted">Belum ada data siswa.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("formSiswa").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = {
+          nis: document.getElementById("sNis").value.trim(),
+          nama: document.getElementById("sNama").value.trim(),
+          kelas: document.getElementById("sKelas").value.trim(),
+          halaqah: document.getElementById("sHlq").value,
+          syahadah: document.getElementById("sSyahadah").value,
+          halaman: document.getElementById("sHal").value.trim(),
+          updatedAt: Date.now()
+        };
+        const pin = document.getElementById("sPin").value.trim();
+
+        const id = await pushNode("siswa", payload);
+        await MutqinAuthModule.saveUserSecret("siswa", id, pin, {
+          santriId: id,
+          nis: payload.nis,
+          nama: payload.nama
+        });
+        AppStore.siswa[id] = { id, ...payload };
+        showToast(`Siswa ${payload.nama} berhasil ditambahkan.`);
+        renderSiswaAdmin(mount);
+      });
+
+      document.getElementById("btnDownloadTemplate").addEventListener("click", () => {
+        const sample = [
+          {
+            NIS: "2026001",
+            Nama: "Ahmad Zaki",
+            Kelas: "4A",
+            Halaqah: "Al-Fatih",
+            Syahadah: "Syahadah 1",
+            Halaman: "Hal. 1",
+            PIN: "123456"
+          }
+        ];
+        const ws = XLSX.utils.json_to_sheet(sample);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Template_Siswa");
+        XLSX.writeFile(wb, "Template_Impor_Siswa_MUTQIN.xlsx");
+      });
+
+      document.getElementById("inputExcelSiswa").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf);
+        const rowsExcel = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        let count = 0;
+
+        for (const r of rowsExcel) {
+          const nama = String(r.Nama || r.nama || "").trim();
+          const nis = String(r.NIS || r.nis || "").trim();
+          const pin = String(r.PIN || r.pin || nis || "1234").trim();
+          if (!nama) continue;
+
+          const payload = {
+            nis: nis || `S-${Date.now()}-${count}`,
+            nama,
+            kelas: String(r.Kelas || r.kelas || "").trim(),
+            halaqah: String(r.Halaqah || r.halaqah || "").trim(),
+            syahadah: String(r.Syahadah || r.syahadah || "Syahadah 1").trim(),
+            halaman: String(r.Halaman || r.halaman || "").trim(),
+            updatedAt: Date.now()
+          };
+          const id = await pushNode("siswa", payload);
+          await MutqinAuthModule.saveUserSecret("siswa", id, pin, {
+            santriId: id,
+            nis: payload.nis,
+            nama: payload.nama
+          });
+          AppStore.siswa[id] = { id, ...payload };
+          count++;
+        }
+        showToast(`Berhasil mengimpor ${count} data siswa dari Excel.`);
+        renderSiswaAdmin(mount);
+      });
+
+      mount.querySelectorAll("[data-pin-siswa]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.pinSiswa;
+          const s = AppStore.siswa[id];
+          const pinBaru = prompt(`Masukkan PIN baru untuk ${s.nama}:`);
+          if (!pinBaru) return;
+          await MutqinAuthModule.saveUserSecret("siswa", id, pinBaru.trim(), {
+            santriId: id,
+            nis: s.nis,
+            nama: s.nama
+          });
+          showToast(`PIN siswa ${s.nama} berhasil diubah.`);
+        });
+      });
+
+      mount.querySelectorAll("[data-del-siswa]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delSiswa;
+          await removeNode(`siswa/${id}`);
+          await removeNode(`auth_secrets/siswa/${id}`);
+          delete AppStore.siswa[id];
+          showToast("Data siswa dihapus.");
+          renderSiswaAdmin(mount);
+        });
+      });
+    }
+
+    /* =========================================================================
+       5. SETORAN HARIAN (GURU PEMBIMBING)
+       ========================================================================= */
+    function renderSetoranGuru(mount) {
+      const myHalaqah = AppStore.session.halaqah;
+      const siswaList = Object.values(AppStore.siswa).filter(
+        (s) => !myHalaqah || s.halaqah === myHalaqah
+      );
+
+      const siswaOpts = siswaList
+        .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)} (${escapeHtml(s.kelas || "-")})</option>`)
+        .join("");
+
+      const surahOpts = SURAH_114.map((sr) => `<option value="${escapeHtml(sr)}">${escapeHtml(sr)}</option>`).join("");
+
+      const riwayat = Object.values(AppStore.setoran)
+        .filter((st) => !myHalaqah || st.halaqah === myHalaqah)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .slice(0, 50);
+
+      const rows = riwayat
+        .map((st) => {
+          const pred = hitungPredikat(st.nilai);
+          const statusOrtu = st.validasiOrtu
+            ? `<span class="badge badge-green">Divalidasi Ortu</span>`
+            : `<span class="badge badge-warn">Menunggu Ortu</span>`;
+          return `
+            <tr>
+              <td>${escapeHtml(st.tanggal || "-")}</td>
+              <td><strong>${escapeHtml(st.santriNama || "-")}</strong></td>
+              <td>${escapeHtml(st.jenis || "Ziyadah")}: ${escapeHtml(st.surah || "-")} (${escapeHtml(st.ayat || "-")})</td>
+              <td><strong>${escapeHtml(st.nilai)}</strong> — <span class="arabic">${pred.arab}</span> (${pred.latin})</td>
+              <td>${statusOrtu}</td>
+            </tr>`;
+        })
+        .join("");
+
+      mount.innerHTML = `
+        <div class="card">
+          <h3 style="color:var(--green-900);margin-bottom:12px;">Input Setoran Harian Hafalan</h3>
+          <form id="formSetoran" class="form-grid">
+            <div><label>Tanggal</label><input type="date" id="stTanggal" value="${todayISO()}" required /></div>
+            <div><label>Siswa</label><select id="stSiswa" required><option value="">-- Pilih Siswa --</option>${siswaOpts}</select></div>
+            <div>
+              <label>Jenis Setoran</label>
+              <select id="stJenis">
+                <option value="Ziyadah">Ziyadah (Hafalan Baru)</option>
+                <option value="Muroja'ah">Muroja'ah (Mengulang)</option>
+                <option value="Tilawah">Tilawah / Tahsin</option>
+              </select>
+            </div>
+            <div><label>Surah (114 Surah)</label><select id="stSurah">${surahOpts}</select></div>
+            <div><label>Ayat / Halaman</label><input id="stAyat" placeholder="Ayat 1-10 / Hal. 5" required /></div>
+            <div><label>Nilai (0-100)</label><input type="number" id="stNilai" min="0" max="100" value="90" required /></div>
+            <div><label>Catatan Guru</label><input id="stCatatan" placeholder="Makhraj bagus, lanjutkan" /></div>
+            <div style="display:flex;align-items:end;"><button type="submit" class="btn btn-primary" style="width:100%;">Simpan Setoran</button></div>
+          </form>
+
+          <div id="previewPredikat" class="card-soft" style="margin-bottom:14px;">
+            Predikat Otomatis: <span class="arabic">مُمْتَازٌ</span> (<strong>Mumtaz</strong> — Sangat Baik / Lancar)
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Siswa</th><th>Materi Hafalan</th><th>Nilai &amp; Predikat</th><th>Validasi Ortu</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="5" class="muted">Belum ada catatan setoran.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const nilaiInput = document.getElementById("stNilai");
+      nilaiInput.addEventListener("input", () => {
+        const p = hitungPredikat(nilaiInput.value);
+        document.getElementById("previewPredikat").innerHTML =
+          `Predikat Otomatis: <span class="arabic">${p.arab}</span> (<strong>${p.latin}</strong> — ${p.ket})`;
+      });
+
+      document.getElementById("formSetoran").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const santriId = document.getElementById("stSiswa").value;
+        const sObj = AppStore.siswa[santriId];
+        if (!sObj) return;
+
+        const nilai = Number(document.getElementById("stNilai").value) || 0;
+        const pred = hitungPredikat(nilai);
+        const payload = {
+          tanggal: document.getElementById("stTanggal").value,
+          santriId,
+          santriNama: sObj.nama,
+          halaqah: sObj.halaqah || myHalaqah || "",
+          guruId: AppStore.session.id,
+          guruNama: AppStore.session.name,
+          jenis: document.getElementById("stJenis").value,
+          surah: document.getElementById("stSurah").value,
+          ayat: document.getElementById("stAyat").value.trim(),
+          nilai,
+          predikatArab: pred.arab,
+          predikatLatin: pred.latin,
+          catatan: document.getElementById("stCatatan").value.trim(),
+          validasiOrtu: false,
+          createdAt: Date.now()
+        };
+
+        const id = await pushNode("setoran", payload);
+        AppStore.setoran[id] = { id, ...payload };
+        // Perbarui posisi terakhir siswa secara parsial
+        await updateNode(`siswa/${santriId}`, {
+          halaman: `${payload.surah} (${payload.ayat})`,
+          updatedAt: Date.now()
+        });
+        AppStore.siswa[santriId].halaman = `${payload.surah} (${payload.ayat})`;
+
+        showToast(`Setoran ${sObj.nama} tersimpan.`);
+        renderSetoranGuru(mount);
+      });
+    }
+
+    /* =========================================================================
+       6. PEMBAGIAN KELOMPOK TAHFIDZ (TAMPILAN KARTU & CETAK PDF LANDSCAPE)
+       ========================================================================= */
+    function renderPembagianKelompok(mount) {
+      const halaqahEntries = Object.entries(AppStore.halaqah);
+      const cardsHtml = halaqahEntries
+        .map(([id, h]) => {
+          const info = AppStore.infoHalaqah[id] || {};
+          const anggota = Object.values(AppStore.siswa).filter((s) => s.halaqah === h.nama);
+          const listSiswa = anggota
+            .map((a, idx) => `<li>${idx + 1}. ${escapeHtml(a.nama)} (${escapeHtml(a.kelas || "-")}) — <em>${escapeHtml(a.syahadah || "Syahadah 1")}</em></li>`)
+            .join("");
+
+          return `
+            <div class="card-soft" style="break-inside:avoid;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="color:var(--green-900);font-size:15px;">Kelompok ${escapeHtml(info.nomor || "-")}: ${escapeHtml(h.nama)}</strong>
+                <span class="badge badge-green">${anggota.length} Siswa</span>
+              </div>
+              <div class="muted" style="margin-bottom:8px;">
+                Pembimbing: <strong>${escapeHtml(info.pembimbing || "-")}</strong> • Ruang: <strong>${escapeHtml(info.ruang || "-")}</strong>
+              </div>
+              <ul style="list-style:none;font-size:13px;line-height:1.65;">
+                ${listSiswa || `<li class="muted">Belum ada anggota.</li>`}
+              </ul>
+            </div>`;
+        })
+        .join("");
+
+      mount.innerHTML = `
+        <div class="card">
+          <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="color:var(--green-900);">Pembagian Kelompok Halaqah Tahfidz</h3>
+            <button type="button" class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF Landscape</button>
+          </div>
+          <div class="print-sheet">
+            <div class="kop-header">
+              ${AppStore.pengaturan.logoData ? `<img class="kop-logo" src="${AppStore.pengaturan.logoData}" alt="Logo" />` : ""}
+              <div>
+                <div style="font-size:18px;font-weight:800;">${escapeHtml(AppStore.pengaturan.namaLembaga)}</div>
+                <div style="font-size:12.5px;">${escapeHtml(AppStore.pengaturan.subKop)}</div>
+                <div style="font-size:14px;font-weight:700;margin-top:4px;">DAFTAR PEMBAGIAN KELOMPOK HALAQAH TAHFIDZ</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+              ${cardsHtml || `<p class="muted">Belum ada kelompok halaqah yang dibuat.</p>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. UJIAN KENAIKAN SYAHADAH (AUTO STATUS NAIK/MENETAP & LOMPAT LEVEL)
+       ========================================================================= */
+    function renderUjianKenaikan(mount) {
+      const siswaOpts = Object.values(AppStore.siswa)
+        .map(
+          (s) =>
+            `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)} — Saat ini: ${escapeHtml(s.syahadah || "Syahadah 1")}</option>`
+        )
+        .join("");
+
+      const targetOpts = LEVEL_SYAHADAH.map((lv) => `<option value="${escapeHtml(lv)}">${escapeHtml(lv)}</option>`).join("");
+
+      const rows = Object.values(AppStore.ujian)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .map(
+          (u) => `
+          <tr>
+            <td>${escapeHtml(u.tanggal || "-")}</td>
+            <td><strong>${escapeHtml(u.santriNama)}</strong></td>
+            <td>${escapeHtml(u.dariLevel)} → <strong>${escapeHtml(u.targetLevel)}</strong></td>
+            <td><strong>${escapeHtml(u.nilaiAkhir)}</strong></td>
+            <td>
+              <span class="badge ${u.lulus ? "badge-green" : "badge-danger"}">
+                ${u.lulus ? "NAIK LEVEL" : "MENETAP"}
+              </span>
+            </td>
+          </tr>`
+        )
+        .join("");
+
+      mount.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3 style="color:var(--green-900);">Lembar Penilaian Ujian Kenaikan Syahadah</h3>
+            <button type="button" class="btn btn-outline btn-sm no-print" onclick="window.print()">Cetak Rekap Ujian</button>
+          </div>
+
+          <form id="formUjian" class="form-grid no-print">
+            <div><label>Tanggal Ujian</label><input type="date" id="ujTanggal" value="${todayISO()}" required /></div>
+            <div><label>Peserta Ujian</label><select id="ujSiswa" required><option value="">-- Pilih Siswa --</option>${siswaOpts}</select></div>
+            <div><label>Target Level (Bisa Lompat)</label><select id="ujTarget">${targetOpts}</select></div>
+            <div><label>Nilai Kelancaran (0-100)</label><input type="number" id="ujLancar" min="0" max="100" value="85" required /></div>
+            <div><label>Nilai Tajwid &amp; Makhraj (0-100)</label><input type="number" id="ujTajwid" min="0" max="100" value="85" required /></div>
+            <div><label>Catatan Penguji</label><input id="ujCatatan" placeholder="Keterangan penguji" /></div>
+            <div style="display:flex;align-items:end;"><button type="submit" class="btn btn-primary" style="width:100%;">Simpan Hasil Ujian</button></div>
+          </form>
+
+          <p class="muted no-print" style="margin-bottom:12px;">
+            Syarat kelulusan otomatis: rata-rata nilai minimal <strong>75</strong>. Jika lulus, level syahadah siswa otomatis diperbarui ke target level.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Nama Siswa</th><th>Kenaikan Level</th><th>Nilai Akhir</th><th>Status</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="5" class="muted">Belum ada arsip ujian kenaikan.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("ujSiswa").addEventListener("change", (e) => {
+        const s = AppStore.siswa[e.target.value];
+        if (!s) return;
+        const idx = LEVEL_SYAHADAH.indexOf(s.syahadah || "Syahadah 1");
+        const nextLevel = LEVEL_SYAHADAH[Math.min(LEVEL_SYAHADAH.length - 1, Math.max(0, idx + 1))];
+        document.getElementById("ujTarget").value = nextLevel;
+      });
+
+      document.getElementById("formUjian").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const santriId = document.getElementById("ujSiswa").value;
+        const s = AppStore.siswa[santriId];
+        if (!s) return;
+
+        const lancar = Number(document.getElementById("ujLancar").value) || 0;
+        const tajwid = Number(document.getElementById("ujTajwid").value) || 0;
+        const nilaiAkhir = Math.round((lancar + tajwid) / 2);
+        const lulus = nilaiAkhir >= 75;
+        const targetLevel = document.getElementById("ujTarget").value;
+
+        const payload = {
+          tanggal: document.getElementById("ujTanggal").value,
+          santriId,
+          santriNama: s.nama,
+          halaqah: s.halaqah || "",
+          guruId: AppStore.session.id,
+          dariLevel: s.syahadah || "Syahadah 1",
+          targetLevel,
+          lancar,
+          tajwid,
+          nilaiAkhir,
+          lulus,
+          catatan: document.getElementById("ujCatatan").value.trim(),
+          createdAt: Date.now()
+        };
+
+        const id = await pushNode("ujian", payload);
+        AppStore.ujian[id] = { id, ...payload };
+
+        if (lulus) {
+          await updateNode(`siswa/${santriId}`, { syahadah: targetLevel, updatedAt: Date.now() });
+          AppStore.siswa[santriId].syahadah = targetLevel;
+        }
+
+        showToast(
+          lulus
+            ? `Selamat! ${s.nama} LULUS dan naik ke ${targetLevel}.`
+            : `Hasil ujian ${s.nama} tersimpan (Status: MENETAP).`
+        );
+        renderUjianKenaikan(mount);
+      });
+    }
+
+    /* =========================================================================
+       8. TASMI' SEKALI DUDUK (5 ASPEK + SURAT KETERANGAN HASIL TASMI')
+       ========================================================================= */
+    function renderTasmiGuruAdmin(mount) {
+      const siswaOpts = Object.values(AppStore.siswa)
+        .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)} (${escapeHtml(s.kelas || "-")})</option>`)
+        .join("");
+
+      const listTasmi = Object.values(AppStore.tasmi).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const rows = listTasmi
+        .map(
+          (t) => `
+          <tr>
+            <td>${escapeHtml(t.tanggal || "-")}</td>
+            <td><strong>${escapeHtml(t.santriNama)}</strong></td>
+            <td>${escapeHtml(t.materi)}</td>
+            <td><strong>${escapeHtml(t.rataRata)}</strong> (${escapeHtml(t.predikatLatin)})</td>
+            <td><span class="badge ${t.rataRata >= 75 ? "badge-green" : "badge-warn"}">${t.rataRata >= 75 ? "LULUS TASMI'" : "MENGULANG"}</span></td>
+            <td><button type="button" class="btn btn-outline btn-sm" data-cetak-tasmi="${escapeHtml(t.id)}">Surat Keterangan</button></td>
+          </tr>`
+        )
+        .join("");
+
+      mount.innerHTML = `
+        <div class="card no-print">
+          <h3 style="color:var(--green-900);margin-bottom:12px;">Penilaian Tasmi' Sekali Duduk (5 Aspek)</h3>
+          <form id="formTasmi" class="form-grid">
+            <div><label>Tanggal Tasmi'</label><input type="date" id="tmTanggal" value="${todayISO()}" required /></div>
+            <div><label>Nomor Surat Keterangan</label><input id="tmNoSurat" placeholder="042/TQ-AF/XII/2026" required /></div>
+            <div><label>Nama Siswa</label><select id="tmSiswa" required><option value="">-- Pilih Siswa --</option>${siswaOpts}</select></div>
+            <div><label>Materi Tasmi'</label><input id="tmMateri" placeholder="Juz 30 Sekali Duduk" required /></div>
+            <div><label>1. Kelancaran (Tahfidz)</label><input type="number" id="tm1" min="0" max="100" value="90" required /></div>
+            <div><label>2. Tajwid</label><input type="number" id="tm2" min="0" max="100" value="88" required /></div>
+            <div><label>3. Makharijul Huruf</label><input type="number" id="tm3" min="0" max="100" value="88" required /></div>
+            <div><label>4. Fashahah &amp; Waqaf</label><input type="number" id="tm4" min="0" max="100" value="87" required /></div>
+            <div><label>5. Adab &amp; Irama</label><input type="number" id="tm5" min="0" max="100" value="90" required /></div>
+            <div style="display:flex;align-items:end;"><button type="submit" class="btn btn-primary" style="width:100%;">Simpan Hasil Tasmi'</button></div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Siswa</th><th>Materi</th><th>Nilai Akhir</th><th>Status</th><th>Dokumen</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="6" class="muted">Belum ada data tasmi'.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="suratTasmiArea"></div>
+      `;
+
+      document.getElementById("formTasmi").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const santriId = document.getElementById("tmSiswa").value;
+        const s = AppStore.siswa[santriId];
+        if (!s) return;
+
+        const skor = [1, 2, 3, 4, 5].map((i) => Number(document.getElementById(`tm${i}`).value) || 0);
+        const rataRata = Math.round(skor.reduce((a, b) => a + b, 0) / 5);
+        const pred = hitungPredikat(rataRata);
+
+        const payload = {
+          tanggal: document.getElementById("tmTanggal").value,
+          noSurat: document.getElementById("tmNoSurat").value.trim(),
+          santriId,
+          santriNama: s.nama,
+          santriKelas: s.kelas || "-",
+          santriNis: s.nis || "-",
+          materi: document.getElementById("tmMateri").value.trim(),
+          skorAspek: skor,
+          rataRata,
+          predikatArab: pred.arab,
+          predikatLatin: pred.latin,
+          status: rataRata >= 75 ? "LULUS" : "MENGULANG",
+          penguji: AppStore.session.name,
+          createdAt: Date.now()
+        };
+
+        const id = await pushNode("tasmi", payload);
+        AppStore.tasmi[id] = { id, ...payload };
+        showToast(`Hasil Tasmi' ${s.nama} tersimpan.`);
+        renderTasmiGuruAdmin(mount);
+      });
+
+      mount.querySelectorAll("[data-cetak-tasmi]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = AppStore.tasmi[btn.dataset.cetakTasmi];
+          if (item) renderSuratKeteranganTasmi(document.getElementById("suratTasmiArea"), item);
+        });
+      });
+    }
+
+    function renderSuratKeteranganTasmi(targetEl, t) {
+      const p = AppStore.pengaturan;
+      const skor = t.skorAspek || [t.rataRata, t.rataRata, t.rataRata, t.rataRata, t.rataRata];
+      targetEl.innerHTML = `
+        <div class="card">
+          <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong>Pratinjau Surat Keterangan Hasil Tasmi'</strong>
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Cetak / Simpan PDF</button>
+          </div>
+          <div class="print-sheet">
+            <div class="kop-header">
+              ${p.logoData ? `<img class="kop-logo" src="${p.logoData}" alt="Logo" />` : ""}
+              <div>
+                <div style="font-size:18px;font-weight:800;">${escapeHtml(p.namaLembaga)}</div>
+                <div style="font-size:12.5px;">${escapeHtml(p.subKop)}</div>
+              </div>
+            </div>
+
+            <div style="text-align:center;margin-bottom:16px;">
+              <div style="font-size:16px;font-weight:800;text-decoration:underline;">SURAT KETERANGAN HASIL TASMI' AL-QUR'AN</div>
+              <div style="font-size:13px;">Nomor: ${escapeHtml(t.noSurat || "-")}</div>
+            </div>
+
+            <p style="margin-bottom:12px;">Koordinator Program Tahfidzul Qur'an ${escapeHtml(p.namaLembaga)} menerangkan bahwa:</p>
+            <table style="margin-bottom:14px;">
+              <tr><td style="width:180px;border:none;padding:4px 0;">Nama Lengkap</td><td style="border:none;padding:4px 0;">: <strong>${escapeHtml(t.santriNama)}</strong></td></tr>
+              <tr><td style="border:none;padding:4px 0;">NIS / Kelas</td><td style="border:none;padding:4px 0;">: ${escapeHtml(t.santriNis || "-")} / ${escapeHtml(t.santriKelas || "-")}</td></tr>
+              <tr><td style="border:none;padding:4px 0;">Materi Tasmi'</td><td style="border:none;padding:4px 0;">: <strong>${escapeHtml(t.materi)}</strong></td></tr>
+              <tr><td style="border:none;padding:4px 0;">Tanggal Pelaksanaan</td><td style="border:none;padding:4px 0;">: ${escapeHtml(t.tanggal)}</td></tr>
+            </table>
+
+            <table style="margin-bottom:16px;">
+              <thead><tr><th>No</th><th>Aspek Penilaian</th><th>Nilai</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Kelancaran Hafalan (Tahfidz)</td><td><strong>${skor[0]}</strong></td></tr>
+                <tr><td>2</td><td>Kesesuaian Hukum Tajwid</td><td><strong>${skor[1]}</strong></td></tr>
+                <tr><td>3</td><td>Makharijul Huruf &amp; Sifatul Huruf</td><td><strong>${skor[2]}</strong></td></tr>
+                <tr><td>4</td><td>Fashahah &amp; Ketepatan Waqaf-Ibtida'</td><td><strong>${skor[3]}</strong></td></tr>
+                <tr><td>5</td><td>Adab Tilawah &amp; Ketenangan</td><td><strong>${skor[4]}</strong></td></tr>
+                <tr style="background:var(--bg-soft);">
+                  <td colspan="2"><strong>Nilai Rata-Rata &amp; Predikat</strong></td>
+                  <td><strong>${t.rataRata} — ${escapeHtml(t.predikatLatin)} (<span class="arabic">${t.predikatArab}</span>)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p style="margin-bottom:24px;">
+              Berdasarkan hasil penilaian dewan penguji, peserta tersebut dinyatakan <strong>${escapeHtml(t.status || "LULUS")}</strong> dalam ujian tasmi' sekali duduk.
+            </p>
+
+            <div style="display:flex;justify-content:flex-end;">
+              <div style="text-align:center;min-width:220px;">
+                <div>${escapeHtml(p.kota || "Kota Gajah")}, ${escapeHtml(t.tanggal)}</div>
+                <div>Koordinator Tahfidz,</div>
+                <div style="height:64px;display:grid;place-items:center;">
+                  ${p.ttdData ? `<img src="${p.ttdData}" alt="TTD" style="max-height:60px;" />` : ""}
+                </div>
+                <div style="font-weight:700;text-decoration:underline;">${escapeHtml(p.namaKoordinator || "Koordinator Tahfidz")}</div>
+                <div style="font-size:12px;">NIP/NIY. ${escapeHtml(p.nipKoordinator || "-")}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. CAPAIAN HAFALAN KELAS 6 (MONITORING KHUSUS JUZ 29 & JUZ 30)
+       ========================================================================= */
+    function renderKelas6(mount) {
+      const siswaKelas6 = Object.values(AppStore.siswa).filter((s) =>
+        String(s.kelas || "").toLowerCase().includes("6")
+      );
+
+      const rows = siswaKelas6
+        .map((s) => {
+          const k6 = AppStore.kelas6[s.id] || { juz30: 0, juz29: 0, catatan: "" };
+          return `
+            <tr>
+              <td><strong>${escapeHtml(s.nama)}</strong> (${escapeHtml(s.kelas)})</td>
+              <td><input type="number" min="0" max="100" value="${Number(k6.juz30) || 0}" data-k6-j30="${escapeHtml(s.id)}" style="width:90px;" /> %</td>
+              <td><input type="number" min="0" max="100" value="${Number(k6.juz29) || 0}" data-k6-j29="${escapeHtml(s.id)}" style="width:90px;" /> %</td>
+              <td><input type="text" value="${escapeHtml(k6.catatan || "")}" data-k6-cat="${escapeHtml(s.id)}" placeholder="Catatan target kelulusan" /></td>
+              <td><button type="button" class="btn btn-primary btn-sm" data-save-k6="${escapeHtml(s.id)}">Simpan</button></td>
+            </tr>`;
+        })
+        .join("");
+
+      mount.innerHTML = `
+        <div class="card">
+          <h3 style="color:var(--green-900);margin-bottom:8px;">Monitoring Capaian Hafalan Kelas 6 (Juz 29 &amp; Juz 30)</h3>
+          <p class="muted" style="margin-bottom:14px;">Menampilkan siswa yang terdaftar pada kelas 6 secara otomatis.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nama Siswa Kelas 6</th><th>Capaian Juz 30</th><th>Capaian Juz 29</th><th>Catatan Target</th><th>Aksi</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="5" class="muted">Belum ada siswa dengan keterangan Kelas 6.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      mount.querySelectorAll("[data-save-k6]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.saveK6;
+          const juz30 = Number(mount.querySelector(`[data-k6-j30="${id}"]`).value) || 0;
+          const juz29 = Number(mount.querySelector(`[data-k6-j29="${id}"]`).value) || 0;
+          const catatan = mount.querySelector(`[data-k6-cat="${id}"]`).value.trim();
+
+          await setNode(`kelas6/${id}`, { juz30, juz29, catatan, updatedAt: Date.now() });
+          AppStore.kelas6[id] = { juz30, juz29, catatan };
+          showToast("Capaian Kelas 6 berhasil diperbarui.");
+        });
+      });
+    }
+
+    /* =========================================================================
+       10. PAPAN PENGUMUMAN (ADMIN & GURU MENULIS, SEMUA PERAN MEMBACA)
+       ========================================================================= */
+    function renderPengumuman(mount) {
+      const canPost = ["admin", "guru"].includes(AppStore.session.role);
+      const list = Object.values(AppStore.pengumuman).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const itemsHtml = list
+        .map(
+          (p) => `
+          <div class="card-soft" style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="color:var(--green-900);">${escapeHtml(p.judul)}</strong>
+              <span class="badge badge-green">${escapeHtml(p.tanggal || "-")} • ${escapeHtml(p.penulis || "-")}</span>
+            </div>
+            <p style="margin-top:6px;font-size:13.5px;">${escapeHtml(p.isi)}</p>
+            ${
+              canPost
+                ? `<button type="button" class="btn btn-danger btn-sm" style="margin-top:8px;" data-del-pgm="${escapeHtml(p.id)}">Hapus</button>`
+                : ""
+            }
+          </div>`
+        )
+        .join("");
+
+      mount.innerHTML = `
+        <div class="card">
+          <h3 style="color:var(--green-900);margin-bottom:12px;">Papan Pengumuman Program Tahfidz</h3>
+          ${
+            canPost
+              ? `
+            <form id="formPgm" style="margin-bottom:16px;">
+              <div class="form-grid">
+                <div><label>Judul Pengumuman</label><input id="pgmJudul" placeholder="Jadwal Munaqosyah Semester Genap" required /></div>
+                <div><label>Tanggal</label><input type="date" id="pgmTanggal" value="${todayISO()}" required /></div>
+              </div>
+              <div class="form-group"><label>Isi Informasi</label><textarea id="pgmIsi" rows="2" placeholder="Tuliskan informasi untuk guru, siswa, dan orang tua..." required></textarea></div>
+              <button type="submit" class="btn btn-primary">Terbitkan Pengumuman</button>
+            </form>`
+              : ""
+          }
+          ${itemsHtml || `<p class="muted">Belum ada pengumuman terbaru.</p>`}
+        </div>
+      `;
+
+      if (canPost) {
+        document.getElementById("formPgm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const payload = {
+            judul: document.getElementById("pgmJudul").value.trim(),
+            tanggal: document.getElementById("pgmTanggal").value,
+            isi: document.getElementById("pgmIsi").value.trim(),
+            penulis: AppStore.session.name,
+            createdAt: Date.now()
+          };
+          const id = await pushNode("pengumuman", payload);
+          AppStore.pengumuman[id] = { id, ...payload };
+          showToast("Pengumuman diterbitkan.");
+          renderPengumuman(mount);
+        });
+
+        mount.querySelectorAll("[data-del-pgm]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.delPgm;
+            await removeNode(`pengumuman/${id}`);
+            delete AppStore.pengumuman[id];
+            showToast("Pengumuman dihapus.");
+            renderPengumuman(mount);
+          });
+        });
+      }
+    }
+
+    /* =========================================================================
+       11. PENGATURAN KOP SURAT, TTD SCAN, KEAMANAN & CADANGAN JSON (ADMIN)
+       ========================================================================= */
+    function renderPengaturanAdmin(mount) {
+      const p = AppStore.pengaturan;
+      mount.innerHTML = `
+        <div class="card">
+          <h3 style="color:var(--green-900);margin-bottom:12px;">Pengaturan Lembaga, Kop Surat &amp; Tanda Tangan Scan</h3>
+          <form id="formPengaturan" class="form-grid">
+            <div><label>Nama Lembaga / Sekolah</label><input id="pgLembaga" value="${escapeHtml(p.namaLembaga)}" required /></div>
+            <div><label>Sub-Kop / Alamat</label><input id="pgSubKop" value="${escapeHtml(p.subKop)}" /></div>
+            <div><label>Kota Surat</label><input id="pgKota" value="${escapeHtml(p.kota)}" /></div>
+            <div><label>Nama Koordinator Tahfidz</label><input id="pgKoord" value="${escapeHtml(p.namaKoordinator)}" /></div>
+            <div><label>NIP / NIY Koordinator</label><input id="pgNip" value="${escapeHtml(p.nipKoordinator)}" /></div>
+            <div>
+              <label>Unggah Logo Lembaga (Otomatis Kompres Ringan)</label>
+              <input type="file" id="pgLogoFile" accept="image/*" />
+            </div>
+            <div>
+              <label>Unggah TTD Koordinator (Otomatis Kompres Ringan)</label>
+              <input type="file" id="pgTtdFile" accept="image/*" />
+            </div>
+            <div style="display:flex;align-items:end;"><button type="submit" class="btn btn-primary" style="width:100%;">Simpan Pengaturan</button></div>
+          </form>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+          <div class="card">
+            <h3 style="color:var(--green-900);margin-bottom:10px;">Ganti Kata Sandi Administrator</h3>
+            <form id="formPassAdmin">
+              <div class="form-group"><label>Kata Sandi Admin Baru (Min. 6 karakter)</label><input type="password" id="passAdminBaru" minlength="6" required /></div>
+              <button type="submit" class="btn btn-primary">Perbarui Sandi Admin</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="color:var(--green-900);margin-bottom:10px;">Cadangan &amp; Pemulihan Database JSON</h3>
+            <p class="muted" style="margin-bottom:10px;">Ekspor seluruh cabang <code>mutqin_v2</code> (kecuali kunci rahasia) ke file JSON lokal.</p>
+            <button type="button" id="btnBackupAll" class="btn btn-outline">Unduh Cadangan Lengkap (.json)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("formPengaturan").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const logoFile = document.getElementById("pgLogoFile").files?.[0];
+        const ttdFile = document.getElementById("pgTtdFile").files?.[0];
+
+        let logoData = AppStore.pengaturan.logoData || "";
+        let ttdData = AppStore.pengaturan.ttdData || "";
+
+        if (logoFile) logoData = await compressImageFile(logoFile, 240, 0.75);
+        if (ttdFile) ttdData = await compressImageFile(ttdFile, 280, 0.75);
+
+        const updated = {
+          namaLembaga: document.getElementById("pgLembaga").value.trim(),
+          subKop: document.getElementById("pgSubKop").value.trim(),
+          kota: document.getElementById("pgKota").value.trim(),
+          namaKoordinator: document.getElementById("pgKoord").value.trim(),
+          nipKoordinator: document.getElementById("pgNip").value.trim(),
+          logoData,
+          ttdData
+        };
+
+        await setNode("pengaturan", updated);
+        AppStore.pengaturan = updated;
+        applyBrandHeader();
+        showToast("Pengaturan kop surat & identitas lembaga tersimpan.");
+      });
+
+      document.getElementById("formPassAdmin").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const baru = document.getElementById("passAdminBaru").value.trim();
+        await MutqinAuthModule.saveUserSecret("admin", "admin", baru, { username: "admin" });
+        document.getElementById("passAdminBaru").value = "";
+        showToast("Kata sandi administrator berhasil diubah.");
+      });
+
+      document.getElementById("btnBackupAll").addEventListener("click", () => {
+        const cleanBackup = {
+          exportedAt: new Date().toISOString(),
+          halaqah: AppStore.halaqah,
+          info_halaqah: AppStore.infoHalaqah,
+          guru: AppStore.guru,
+          siswa: AppStore.siswa,
+          setoran: AppStore.setoran,
+          tasmi: AppStore.tasmi,
+          ujian: AppStore.ujian,
+          pengumuman: AppStore.pengumuman,
+          kelas6: AppStore.kelas6,
+          pengaturan: AppStore.pengaturan
+        };
+        const blob = new Blob([JSON.stringify(cleanBackup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `mutqin-v2-full-backup-${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("File cadangan JSON berhasil diunduh.");
+      });
+    }
+
+    /* =========================================================================
+       12. PANEL SISWA & ORANG TUA (KARTU HAFALAN & VALIDASI REAL-TIME)
+       ========================================================================= */
+    function renderDashboardSiswa(mount) {
+      const s = AppStore.siswa[AppStore.session.id] || {};
+      const riwayat = Object.values(AppStore.setoran).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const rows = riwayat
+        .map((st) => {
+          const pred = hitungPredikat(st.nilai);
+          const aksiValidasi = st.validasiOrtu
+            ? `<span class="badge badge-green">Sudah Divalidasi Ortu</span>`
+            : `<button type="button" class="btn btn-primary btn-sm" data-val-ortu="${escapeHtml(st.id)}">Validasi Orang Tua</button>`;
+          return `
+            <tr>
+              <td>${escapeHtml(st.tanggal || "-")}</td>
+              <td><strong>${escapeHtml(st.jenis || "Ziyadah")}</strong>: ${escapeHtml(st.surah)} (${escapeHtml(st.ayat)})</td>
+              <td><strong>${escapeHtml(st.nilai)}</strong> — <span class="arabic">${pred.arab}</span> (${pred.latin})</td>
+              <td>${escapeHtml(st.catatan || "-")}</td>
+              <td>${aksiValidasi}</td>
+            </tr>`;
+        })
+        .join("");
+
+      mount.innerHTML = `
+        <div class="stat-grid">
+          <div class="stat-box"><div class="muted">Nama Siswa</div><div style="font-size:17px;font-weight:700;color:var(--green-900);">${escapeHtml(s.nama || AppStore.session.name)}</div></div>
+          <div class="stat-box"><div class="muted">Kelas / Halaqah</div><div style="font-size:17px;font-weight:700;color:var(--green-900);">${escapeHtml(s.kelas || "-")} • ${escapeHtml(s.halaqah || "-")}</div></div>
+          <div class="stat-box"><div class="muted">Level Syahadah</div><div style="font-size:17px;font-weight:700;color:var(--green-700);">${escapeHtml(s.syahadah || "Syahadah 1")}</div></div>
+          <div class="stat-box"><div class="muted">Capaian Terakhir</div><div style="font-size:14px;font-weight:700;color:var(--green-900);">${escapeHtml(s.halaman || "-")}</div></div>
+        </div>
+
+        <div class="card">
+          <h3 style="color:var(--green-900);margin-bottom:6px;">Kartu Kontrol Setoran &amp; Validasi Orang Tua</h3>
+          <p class="muted" style="margin-bottom:14px;">Klik tombol <strong>Validasi Orang Tua</strong> setelah menyimak muroja'ah ananda di rumah.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Materi Setoran</th><th>Nilai &amp; Predikat</th><th>Catatan Guru</th><th>Paraf / Validasi Ortu</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="5" class="muted">Belum ada catatan setoran hafalan.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      mount.querySelectorAll("[data-val-ortu]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.valOrtu;
+          await updateNode(`setoran/${id}`, { validasiOrtu: true, waktuValidasiOrtu: Date.now() });
+          if (AppStore.setoran[id]) AppStore.setoran[id].validasiOrtu = true;
+          showToast("Terima kasih! Validasi orang tua tercatat secara real-time.");
+          renderDashboardSiswa(mount);
+        });
+      });
+    }
+
+    function renderTasmiSiswa(mount) {
+      const list = Object.values(AppStore.tasmi).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const rows = list
+        .map(
+          (t) => `
+          <tr>
+            <td>${escapeHtml(t.tanggal || "-")}</td>
+            <td><strong>${escapeHtml(t.materi)}</strong></td>
+            <td><strong>${escapeHtml(t.rataRata)}</strong> (${escapeHtml(t.predikatLatin)})</td>
+            <td><span class="badge badge-green">${escapeHtml(t.status || "LULUS")}</span></td>
+            <td><button type="button" class="btn btn-outline btn-sm" data-cetak-ts="${escapeHtml(t.id)}">Lihat &amp; Cetak Surat</button></td>
+          </tr>`
+        )
+        .join("");
+
+      mount.innerHTML = `
+        <div class="card no-print">
+          <h3 style="color:var(--green-900);margin-bottom:12px;">Riwayat &amp; Surat Keterangan Hasil Tasmi'</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Materi Tasmi'</th><th>Nilai</th><th>Status</th><th>Dokumen</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="5" class="muted">Belum ada riwayat ujian tasmi'.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+        <div id="siswaSuratMount"></div>
+      `;
+
+      mount.querySelectorAll("[data-cetak-ts]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = AppStore.tasmi[btn.dataset.cetakTs];
+          if (item) renderSuratKeteranganTasmi(document.getElementById("siswaSuratMount"), item);
+        });
+      });
+    }
+
+    /* =========================================================================
+       INISIALISASI PORTAL LOGIN & SESSION
+       ========================================================================= */
+    (function initApp() {
+      let selectedRole = "siswa";
+      const tabs = document.querySelectorAll(".role-tab");
+      const idLabel = document.getElementById("idLabel");
+      const secretLabel = document.getElementById("secretLabel");
+      const loginId = document.getElementById("loginId");
+      const loginSecret = document.getElementById("loginSecret");
+      const loginError = document.getElementById("loginError");
+      const loginForm = document.getElementById("loginForm");
+      const btnLoginSubmit = document.getElementById("btnLoginSubmit");
+
+      const loginSection = document.getElementById("loginSection");
+      const dashboardSection = document.getElementById("dashboardSection");
+      const sessionBar = document.getElementById("sessionBar");
+      const sessionInfo = document.getElementById("sessionInfo");
+
+      function switchRoleTab(role) {
+        selectedRole = role;
+        tabs.forEach((t) => t.classList.toggle("active", t.dataset.role === role));
+        loginError.classList.add("hidden");
+
+        if (role === "siswa") {
+          idLabel.textContent = "NIS atau Nama Siswa";
+          loginId.placeholder = "Masukkan NIS atau nama siswa";
+          secretLabel.textContent = "PIN Siswa / Orang Tua";
+          loginSecret.placeholder = "Masukkan PIN";
+        } else if (role === "guru") {
+          idLabel.textContent = "Username Guru Pembimbing";
+          loginId.placeholder = "Masukkan username guru";
+          secretLabel.textContent = "Kata Sandi Guru";
+          loginSecret.placeholder = "Masukkan kata sandi";
+        } else {
+          idLabel.textContent = "Username Administrator";
+          loginId.placeholder = "admin";
+          secretLabel.textContent = "Kata Sandi Administrator";
+          loginSecret.placeholder = "Masukkan kata sandi admin";
+        }
+      }
+
+      async function enterDashboard(session) {
+        AppStore.session = session;
+        loginSection.classList.add("hidden");
+        dashboardSection.classList.remove("hidden");
+        sessionBar.classList.remove("hidden");
+
+        const roleNames = { admin: "ADMIN", guru: "GURU", siswa: "SISWA / ORTU" };
+        sessionInfo.textContent = `${session.name} (${roleNames[session.role] || session.role})`;
+        document.getElementById("moduleMount").innerHTML =
+          `<div class="card"><p class="muted">Memuat data dari server database aman...</p></div>`;
+
+        try {
+          await loadRoleData(session);
+          renderNavigation();
+          renderCurrentModule();
+        } catch (err) {
+          console.error(err);
+          showToast("Gagal memuat sebagian data dari Firebase.", true);
+        }
+      }
+
+      function exitDashboard() {
+        MutqinAuthModule.logout();
+        AppStore.session = null;
+        AppStore.activeTab = "";
+        dashboardSection.classList.add("hidden");
+        sessionBar.classList.add("hidden");
+        loginSection.classList.remove("hidden");
+        loginSecret.value = "";
+      }
+
+      tabs.forEach((tab) => tab.addEventListener("click", () => switchRoleTab(tab.dataset.role)));
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        loginError.classList.add("hidden");
+        btnLoginSubmit.disabled = true;
+        btnLoginSubmit.textContent = "Memeriksa...";
+
+        const res = await MutqinAuthModule.login({
+          role: selectedRole,
+          identifier: loginId.value,
+          secret: loginSecret.value
+        });
+
+        btnLoginSubmit.disabled = false;
+        btnLoginSubmit.textContent = "Masuk";
+
+        if (!res.ok) {
+          loginError.textContent = res.message;
+          loginError.classList.remove("hidden");
+          return;
+        }
+        await enterDashboard(res.session);
+      });
+
+      document.getElementById("btnLogout").addEventListener("click", exitDashboard);
+      document.getElementById("btnRefreshData").addEventListener("click", async () => {
+        if (!AppStore.session) return;
+        showToast("Menyegarkan data terbaru...");
+        await loadRoleData(AppStore.session);
+        renderCurrentModule();
+      });
+
+      const saved = MutqinAuthModule.getSession();
+      if (saved) {
+        enterDashboard(saved);
+      }
+    })();
+  </script>
+</body>
+</html>
