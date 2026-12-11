@@ -1,0 +1,126 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "halaqah": {
+      ".read": "auth != null",
+      ".write": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/akunAdmin/hash').val() === null))",
+      "$kunci": {
+        ".validate": "!newData.exists() || ((newData.child('nomor').val() === null || newData.child('nomor').isNumber()) && (newData.child('ruang').val() === null || newData.child('ruang').isString()))"
+      }
+    },
+    "guru": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/akunAdmin/hash').val() === null))",
+        ".validate": "!newData.exists() || ((newData.child('nama').val() === null || (newData.child('nama').isString() && newData.child('nama').val().length <= 120)) && (newData.child('halaqah').val() === null || (newData.child('halaqah').isString() && newData.child('halaqah').val().length <= 120)))"
+      }
+    },
+    "siswa": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') && (newData.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val()) || data.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val()))))",
+        ".validate": "!newData.exists() || ((newData.child('nama').val() === null || (newData.child('nama').isString() && newData.child('nama').val().length <= 120)) && (newData.child('halaqah').val() === null || (newData.child('halaqah').isString() && newData.child('halaqah').val().length <= 120)) && (newData.child('syahadah').val() === null || newData.child('syahadah').isString()))"
+      }
+    },
+    "akunSiswa": {
+      ".read": false,
+      "$id": {
+        ".write": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') && (newData.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val()) || data.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val()))))",
+        ".validate": "!newData.exists() || (newData.child('hash').isString() && newData.child('hash').val().length <= 80 && (newData.child('halaqah').val() === null || newData.child('halaqah').isString()))"
+      }
+    },
+    "akunGuru": {
+      ".read": false,
+      "$id": {
+        ".write": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/akunAdmin/hash').val() === null))",
+        ".validate": "!newData.exists() || (newData.child('hash').isString() && newData.child('hash').val().length <= 80 && (newData.child('halaqah').val() === null || newData.child('halaqah').isString()))"
+      }
+    },
+    "akunAdmin": {
+      ".read": false,
+      ".write": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/akunAdmin/hash').val() === null))",
+      ".validate": "!newData.exists() || newData.child('hash').isString()"
+    },
+    "uidToUser": {
+      ".read": false,
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || ((newData.child('role').val() === 'siswa' && root.child('mutqin_v2/akunSiswa/' + newData.child('id').val() + '/hash').val() === newData.child('hash').val()) || (newData.child('role').val() === 'guru' && root.child('mutqin_v2/akunGuru/' + newData.child('id').val() + '/hash').val() === newData.child('hash').val()) || (newData.child('role').val() === 'admin' && root.child('mutqin_v2/akunAdmin/hash').val() === newData.child('hash').val()))"
+      }
+    },
+    "system": {
+      ".read": "auth != null",
+      "status": {
+        ".write": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/akunAdmin/hash').val() === null))"
+      }
+    },
+    "setoran": {
+      ".indexOn": [
+        "halaqah",
+        "santriId"
+      ],
+      ".read": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') && query.orderByChild === 'halaqah' && query.equalTo === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val())) || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'siswa') && query.orderByChild === 'santriId' && query.equalTo === root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val()))",
+      "$id": {
+        ".write": "auth != null && (((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin')) || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') && (newData.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val()) || data.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val())) && (data.exists() || newData.child('guruId').val() === root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val())) || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'siswa') && data.child('santriId').val() === root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() && newData.child('validasi_ortu').val() === true && newData.child('ts').val() === data.child('ts').val() && newData.child('tanggal').val() === data.child('tanggal').val() && newData.child('santriId').val() === data.child('santriId').val() && newData.child('santriNama').val() === data.child('santriNama').val() && newData.child('halaqah').val() === data.child('halaqah').val() && newData.child('guruId').val() === data.child('guruId').val() && newData.child('guruNama').val() === data.child('guruNama').val() && newData.child('jenis').val() === data.child('jenis').val() && newData.child('surah').val() === data.child('surah').val() && newData.child('ayatDari').val() === data.child('ayatDari').val() && newData.child('ayatSampai').val() === data.child('ayatSampai').val() && newData.child('nilai').val() === data.child('nilai').val() && newData.child('predikat').val() === data.child('predikat').val() && newData.child('catatan').val() === data.child('catatan').val()))",
+        ".validate": "!newData.exists() || ((newData.child('santriId').val() === null || (newData.child('santriId').isString() && newData.child('santriId').val().length <= 80)) && (newData.child('nilai').val() === null || (newData.child('nilai').isNumber() && newData.child('nilai').val() >= 0 && newData.child('nilai').val() <= 100)) && (newData.child('validasi_ortu').val() === null || newData.child('validasi_ortu').val() === true || newData.child('validasi_ortu').val() === false) && (newData.child('ts').val() === null || newData.child('ts').isNumber()))"
+      }
+    },
+    "tasmi": {
+      ".indexOn": [
+        "halaqah",
+        "santriId"
+      ],
+      ".read": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'siswa') && query.orderByChild === 'santriId' && query.equalTo === root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val()))",
+      "$id": {
+        ".write": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru'))"
+      }
+    },
+    "ujian": {
+      ".indexOn": [
+        "halaqah"
+      ],
+      ".read": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') && query.orderByChild === 'halaqah' && query.equalTo === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val())))",
+      "$id": {
+        ".write": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') && (newData.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val()) || data.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val()))))"
+      }
+    },
+    "hasilUjian": {
+      "$santriId": {
+        ".read": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') || root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() === $santriId)",
+        "$ujianId": {
+          ".write": "auth != null && (((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin')) || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') && (root.child('mutqin_v2/siswa/' + $santriId + '/halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val()) || data.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val()) || newData.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val()))))"
+        }
+      }
+    },
+    "pengumumanUmum": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && (root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin')"
+      }
+    },
+    "pengumumanHalaqah": {
+      ".indexOn": [
+        "halaqah"
+      ],
+      ".read": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'siswa') && query.orderByChild === 'halaqah' && query.equalTo === (root.child('mutqin_v2/siswa/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val())))",
+      "$id": {
+        ".write": "auth != null && (((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin')) || ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') && (data.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val()) || (!data.exists() && newData.child('halaqah').val() === (root.child('mutqin_v2/guru/' + root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() + '/halaqah').val())))))"
+      }
+    },
+    "pengaturan": {
+      ".read": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru'))",
+      ".write": "auth != null && (root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin')"
+    },
+    "kelas6": {
+      ".read": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru'))",
+      ".write": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'admin') || (root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru'))"
+    },
+    "draftUjian": {
+      "$guruId": {
+        ".read": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') && root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() === $guruId)",
+        ".write": "auth != null && ((root.child('mutqin_v2/uidToUser/' + auth.uid + '/role').val() === 'guru') && root.child('mutqin_v2/uidToUser/' + auth.uid + '/id').val() === $guruId)"
+      }
+    }
+  }
+}
